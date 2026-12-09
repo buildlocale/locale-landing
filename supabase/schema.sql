@@ -9,6 +9,7 @@ create table leads (
   looking_for text[] not null default '{}',
   budget text,
   message text,
+  past_experience text,
   score int not null default 0,
   utm_source text,
   utm_medium text,

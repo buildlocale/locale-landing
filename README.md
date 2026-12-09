@@ -5,7 +5,7 @@ A small landing page for Locale. Visitors say what they need, it saves them as l
 This is its own project. It does not touch the main site (`locale-templates`) or the CRM (`locale-hq`).
 
 ## How it works
-1. A visitor fills out the form: name, business, email, phone, what they're looking for, budget, and a note.
+1. A visitor fills out the form: name, business, email, phone, what they're looking for, budget, what problems their business is facing, and whether they've worked with a consultant or agency before (and what didn't work).
 2. `POST /api/leads` saves it to this project's own Supabase table and gives it a score from 0 to 100 (budget counts most, then how many services, then how much they told us).
 3. Your CRM calls `GET /api/leads` with the secret key to pull leads, newest first or best fits first.
 
@@ -67,7 +67,7 @@ Options:
 - `?source=instagram` only leads from one source
 - `?limit=50` default 100, max 500
 
-Each lead comes back with `name, business_name, email, phone, looking_for, looking_for_labels, budget, budget_label, message, score, utm_source, utm_medium, utm_campaign, utm_content, referrer, created_at`.
+Each lead comes back with `name, business_name, email, phone, looking_for, looking_for_labels, budget, budget_label, message (their business problems), past_experience (past agencies and what didn't work), score, utm_source, utm_medium, utm_campaign, utm_content, referrer, created_at`.
 
 Quick test from a terminal:
 ```
@@ -84,7 +84,7 @@ Without the right key the endpoint returns 401 and shows nothing. To cut off acc
 - `app/api/leads/route.ts` saves leads (public POST) and hands them to the CRM (private GET)
 - `lib/crm.ts` pushes each new lead to the CRM if `CRM_WEBHOOK_URL` is set
 - `components/Logo.tsx` the Locale pin and wordmark
-- `components/Visuals.tsx` the hero map and the service mockups
 - `lib/leads.ts` form options and the scoring
 - `supabase/schema.sql` the table
 - `supabase/002_tracking.sql` adds tracking columns to an older table
+- `supabase/003_past_experience.sql` adds the past agency question to an older table

@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
   const email = text(body.email, 200).toLowerCase();
   const phone = text(body.phone, 40);
   const message = text(body.message, 2000);
+  const past_experience = text(body.past_experience, 2000);
   const budgetRaw = text(body.budget, 40);
   const budget = budgetRaw in BUDGETS ? (budgetRaw as BudgetKey) : null;
   const looking_for = Array.isArray(body.looking_for)
@@ -65,7 +66,18 @@ export async function POST(req: NextRequest) {
   try {
     const { data, error } = await db()
       .from("leads")
-      .insert({ name, business_name: business_name || null, email, phone, looking_for, budget, message: message || null, score, ...tracking })
+      .insert({
+        name,
+        business_name: business_name || null,
+        email,
+        phone,
+        looking_for,
+        budget,
+        message: message || null,
+        past_experience: past_experience || null,
+        score,
+        ...tracking,
+      })
       .select("*")
       .single();
     if (error) throw error;

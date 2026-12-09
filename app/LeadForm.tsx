@@ -49,6 +49,7 @@ export function LeadForm() {
       looking_for: form.getAll("looking_for"),
       budget: form.get("budget"),
       message: form.get("message"),
+      past_experience: form.get("past_experience"),
       company_site: form.get("company_site"),
       ...tracking,
     };
@@ -128,6 +129,13 @@ export function LeadForm() {
       <label>
         What problems is your business facing that we can help with?
         <textarea name="message" rows={3} placeholder="Not enough calls, slow season, no time to post, need a better website..." />
+      </label>
+
+      <label>
+        <span>
+          Worked with a consultant or agency before? What didn&apos;t work? <span className="opt">Optional</span>
+        </span>
+        <textarea name="past_experience" rows={2} placeholder="Slow replies, no results, long contracts, didn't understand my business..." />
       </label>
 
       {/* Hidden from people, catches bots. */}
