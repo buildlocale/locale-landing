@@ -1,1 +1,52 @@
-# locale-landing
+# Locale Landing
+
+A small landing page for Locale. Visitors say what they need, it saves them as leads, and your CRM pulls them with a secret key.
+
+This is its own project. It does not touch the main site (`locale-templates`) or the CRM (`locale-hq`).
+
+## How it works
+1. A visitor fills out the form: name, business, email, phone, what they're looking for, budget, and a note.
+2. `POST /api/leads` saves it to this project's own Supabase table and gives it a score from 0 to 100 (budget counts most, then how many services, then how much they told us).
+3. Your CRM calls `GET /api/leads` with the secret key to pull leads, newest first or best fits first.
+
+## Setup
+1. Make a new Supabase project just for this. In the SQL editor, run `supabase/schema.sql`.
+2. Make the secret key:
+   ```
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+   Save it somewhere safe (a password manager). Don't paste it in chat, code, or commits.
+3. Copy `.env.example` to `.env.local` and fill in:
+   - `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from Supabase > Project Settings > API
+   - `LEADS_API_KEY` = the secret key from step 2
+4. `npm install && npm run dev`, then open http://localhost:3000
+5. To go live: import this repo in Vercel and add the same three variables under Project Settings > Environment Variables.
+
+## Connecting the CRM
+Put the same secret key in the CRM's settings (for example `LEADS_API_KEY`), then call:
+
+```
+GET https://<landing-page-url>/api/leads
+Authorization: Bearer <LEADS_API_KEY>
+```
+
+Options:
+- `?sort=score` best fits first
+- `?since=2026-12-01` only leads after a date
+- `?limit=50` default 100, max 500
+
+Each lead comes back with `name, business_name, email, phone, looking_for, looking_for_labels, budget, budget_label, message, score, created_at`.
+
+Quick test from a terminal:
+```
+curl -H "Authorization: Bearer $LEADS_API_KEY" "https://<landing-page-url>/api/leads?sort=score"
+```
+
+Without the right key the endpoint returns 401 and shows nothing. To cut off access, make a new key and update it in both places.
+
+## Files
+- `app/page.tsx` the page
+- `app/LeadForm.tsx` the form
+- `app/api/leads/route.ts` saves leads (public POST) and hands them to the CRM (private GET)
+- `lib/leads.ts` form options and the scoring
+- `supabase/schema.sql` the table
