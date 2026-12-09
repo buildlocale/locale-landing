@@ -15,7 +15,7 @@ const SERVICES = [
 ];
 
 const STEPS = [
-  { title: "Tell us what you need", body: "Fill out the short form. It takes about a minute." },
+  { title: "Tell us what you need", body: "Answer a few quick questions. It takes about a minute." },
   { title: "Quick call", body: "We reach out within one business day to learn about your business." },
   { title: "Your custom plan", body: "Within 24 hours of the call: what we'd do each month and what it costs." },
 ];
@@ -41,26 +41,23 @@ export default function Home() {
       </header>
 
       <section className="hero wrap">
-        <div className="hero-copy">
-          <h1>Consulting for local businesses.</h1>
-          <p className="lead">
-            We help local businesses get found and win more customers, with content, social, Google, websites, and ads
-            handled by one team. Tell us what you need and we&apos;ll build a plan around your business.
-          </p>
-          <ul className="points">
-            <li><LocalePin className="pt-pin" />Custom quotes based on what your business needs</li>
-            <li><LocalePin className="pt-pin" />We reply within one business day</li>
-            <li><LocalePin className="pt-pin" />You own everything. We&apos;re just here to help you scale.</li>
-          </ul>
-          <a className="scroll-cue" href="#services">
-            See our services
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </a>
-        </div>
+        <h1>Consulting for local businesses.</h1>
+        <p className="lead">
+          We help local businesses get found and win more customers, with content, social, Google, websites, and ads
+          handled by one team. Answer a few quick questions and we&apos;ll build a plan around your business.
+        </p>
+        <ul className="points">
+          <li><LocalePin className="pt-pin" />Custom quotes based on your needs</li>
+          <li><LocalePin className="pt-pin" />We reply within one business day</li>
+          <li><LocalePin className="pt-pin" />You own everything. We&apos;re here to help you scale.</li>
+        </ul>
         <div className="hero-form" id="contact">
-          <h2>Get your free plan</h2>
           <LeadForm />
         </div>
+        <a className="scroll-cue" href="#services">
+          See our services
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </a>
       </section>
 
       <section className="block wrap" id="services">
