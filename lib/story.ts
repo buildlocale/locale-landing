@@ -12,15 +12,17 @@ export const STORY = {
       label: "Hidden",
       word: "Hidden.",
       title: "Great local businesses stay hidden.",
-      body: "Locale is consulting for local businesses. Scroll to see what changes when we step in.",
+      pains: ["Nobody finds you on Google", "Your socials haven't posted in months"],
+      fix: "Locale is consulting for local businesses. Here's how we fix it.",
       callouts: [] as string[],
       cards: [] as StoryCard[],
     },
     {
       label: "Content",
       word: "Seen.",
-      title: "We make you worth watching.",
-      body: "We come to your shop and turn your work into photos and short videos people actually stop for.",
+      title: "Posting feels like a second job.",
+      pains: ["Phone photos don't stop the scroll", "No time to film, edit, and post"],
+      fix: "We shoot at your shop and post photos and short videos for you every week.",
       callouts: ["Photos and short videos", "Social media"],
       cards: [
         { icon: "play", title: "New Reel posted", sub: "Shot on site this week", pos: "a" },
@@ -30,8 +32,9 @@ export const STORY = {
     {
       label: "Website",
       word: "Built.",
-      title: "We build your website.",
-      body: "A fast, phone-first site that makes it easy to call, book, and buy from you.",
+      title: "Your website is losing you customers.",
+      pains: ["Slow, outdated, or no site at all", "People can't call or book in one tap"],
+      fix: "We build a fast, phone-first site that turns visits into calls and bookings.",
       callouts: ["Websites", "Online booking", "Local SEO"],
       cards: [
         { icon: "globe", title: "yourshop.com", sub: "Call, book, or order in one tap", pos: "a" },
@@ -41,8 +44,9 @@ export const STORY = {
     {
       label: "Customers",
       word: "Busy.",
-      title: "And the customers come.",
-      body: "You show up where people look, reviews pile up, and your phone starts ringing.",
+      title: "Customers are going to someone else.",
+      pains: ["Missed calls go straight to competitors", "Too few reviews, so people pick the other guy"],
+      fix: "We get you found on Google, grow your reviews, run local ads, and answer every call.",
       callouts: ["Google and reviews", "Paid ads", "Call answering"],
       cards: [
         { icon: "star", title: "New 5-star review", sub: "“Found them on Google, so glad I did.”", pos: "a" },

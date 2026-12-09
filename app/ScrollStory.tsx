@@ -32,7 +32,7 @@ function mapProgress(p: number): { t: number; stage: number } {
         const k = (p - acc) / MORPH;
         // The first move starts right away; later ones ease in and out so each lands softly.
         const e = s === 0 ? 1 - Math.pow(1 - k, 2.2) : k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        return { t: (s + e) / LAST, stage: k < 0.5 ? s : s + 1 };
+        return { t: (s + e) / LAST, stage: k < 0.4 ? s : s + 1 };
       }
       acc += MORPH;
     }
@@ -184,6 +184,131 @@ export function ScrollStory() {
     };
   }, []);
 
+  // One scroll, swipe, or key press moves exactly one stage, then the scene stops so it can be seen.
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    type L = { scrollTo: (y: number, o: object) => void };
+    const lenis = () => (window as unknown as { __lenis?: L }).__lenis;
+    let animating = false;
+    let lastWheel = 0;
+    let raf = 0;
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    const bounds = () => {
+      const top = el.offsetTop;
+      const total = el.offsetHeight - window.innerHeight;
+      let acc = 0;
+      const ys: number[] = [];
+      for (let s = 0; s <= LAST; s++) {
+        ys.push(s === 0 ? top : top + total * (acc + HOLDS[s] * 0.5));
+        acc += HOLDS[s] + (s < LAST ? MORPH : 0);
+      }
+      return { top, end: top + total, ys, exit: top + total + window.innerHeight * 0.7 };
+    };
+    const inStory = (y: number, b: ReturnType<typeof bounds>) => y >= b.top - 2 && y <= b.end + 2;
+
+    const animateTo = (y: number, ms: number) => {
+      animating = true;
+      const done = () => {
+        animating = false;
+      };
+      const l = lenis();
+      if (l) {
+        l.scrollTo(y, { duration: ms / 1000, easing: ease, lock: true, force: true, onComplete: done });
+        return;
+      }
+      const y0 = window.scrollY;
+      const t0 = performance.now();
+      cancelAnimationFrame(raf);
+      const step = () => {
+        const k = Math.min((performance.now() - t0) / ms, 1);
+        window.scrollTo(0, y0 + (y - y0) * ease(k));
+        if (k < 1) raf = requestAnimationFrame(step);
+        else done();
+      };
+      raf = requestAnimationFrame(step);
+    };
+
+    const go = (dir: number) => {
+      const b = bounds();
+      const y = window.scrollY;
+      if (dir > 0) {
+        const next = b.ys.find((v) => v > y + 4);
+        animateTo(next ?? b.exit, next === undefined ? 1000 : 1400);
+      } else {
+        const prev = [...b.ys].reverse().find((v) => v < y - 4);
+        animateTo(prev ?? b.top, 1400);
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      const b = bounds();
+      const y = window.scrollY;
+      const dir = Math.sign(e.deltaY);
+      if (!dir || !inStory(y, b)) return;
+      if (dir < 0 && y <= b.top + 2) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const now = performance.now();
+      const gap = now - lastWheel;
+      lastWheel = now;
+      // One continuous flick counts once. A new step needs a short pause in the wheel events.
+      if (animating || gap < 220) return;
+      go(dir);
+    };
+
+    let startY = 0;
+    let moved = false;
+    const onTouchStart = (e: TouchEvent) => {
+      startY = e.touches[0].clientY;
+      moved = false;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const b = bounds();
+      const y = window.scrollY;
+      const dy = startY - e.touches[0].clientY;
+      if (!inStory(y, b)) return;
+      if (dy < 0 && y <= b.top + 2) return;
+      if (e.cancelable) e.preventDefault();
+      moved = true;
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!moved) return;
+      moved = false;
+      const dy = startY - (e.changedTouches[0]?.clientY ?? startY);
+      if (animating || Math.abs(dy) < 24) return;
+      go(Math.sign(dy));
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
+      const down = ["ArrowDown", "PageDown", " "].includes(e.key);
+      const up = ["ArrowUp", "PageUp"].includes(e.key);
+      if (!down && !up) return;
+      const b = bounds();
+      const y = window.scrollY;
+      if (!inStory(y, b) || (up && y <= b.top + 2)) return;
+      e.preventDefault();
+      if (!animating) go(down ? 1 : -1);
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
   // Locale pins: a few drift around early on, then stream into the shop once the customers come.
   useEffect(() => {
     const cv = canvas.current;
@@ -309,7 +434,12 @@ export function ScrollStory() {
             <div key={s.label} className={`story-copy${stage === i ? " is-on" : ""}`} aria-hidden={stage !== i}>
               <span className={`story-word w-${i}`}>{s.word}</span>
               {i === 0 ? <h1>{s.title}</h1> : <h2>{s.title}</h2>}
-              <p>{s.body}</p>
+              <ul className="story-pains">
+                {s.pains.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+              <p className="story-fix">{s.fix}</p>
               {s.callouts.length > 0 && (
                 <ul className="story-tags">
                   {s.callouts.map((c) => (

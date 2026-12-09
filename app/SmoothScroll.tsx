@@ -10,6 +10,7 @@ export function SmoothScroll() {
     if (window.matchMedia("(pointer: coarse)").matches) return;
     const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: true });
     document.documentElement.classList.add("lenis-on");
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     let raf = 0;
     const loop = (t: number) => {
       lenis.raf(t);
@@ -19,6 +20,7 @@ export function SmoothScroll() {
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
       document.documentElement.classList.remove("lenis-on");
     };
   }, []);
