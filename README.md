@@ -9,6 +9,21 @@ This is its own project. It does not touch the main site (`locale-templates`) or
 2. `POST /api/leads` saves it to this project's own Supabase table and gives it a score from 0 to 100 (budget counts most, then how many services, then how much they told us).
 3. Your CRM calls `GET /api/leads` with the secret key to pull leads, newest first or best fits first.
 
+## Using it with Instagram
+The page is built phone-first for ad and bio-link traffic. Each lead records where it came from (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `referrer`).
+
+Tag each ad's link so you can tell which one brought the lead, for example:
+
+```
+https://<landing-page-url>/?utm_source=instagram&utm_medium=paid&utm_campaign=dec-launch&utm_content=video-1
+```
+
+Bio link: `?utm_source=instagram&utm_medium=bio`. Untagged visits from Instagram's in-app browser still get marked `instagram`.
+
+In the CRM, `GET /api/leads?source=instagram` pulls only Instagram leads.
+
+If your table was made before tracking was added, run `supabase/002_tracking.sql` once.
+
 ## Setup
 1. Make a new Supabase project just for this. In the SQL editor, run `supabase/schema.sql`.
 2. Make the secret key:
@@ -33,9 +48,10 @@ Authorization: Bearer <LEADS_API_KEY>
 Options:
 - `?sort=score` best fits first
 - `?since=2026-12-01` only leads after a date
+- `?source=instagram` only leads from one source
 - `?limit=50` default 100, max 500
 
-Each lead comes back with `name, business_name, email, phone, looking_for, looking_for_labels, budget, budget_label, message, score, created_at`.
+Each lead comes back with `name, business_name, email, phone, looking_for, looking_for_labels, budget, budget_label, message, score, utm_source, utm_medium, utm_campaign, utm_content, referrer, created_at`.
 
 Quick test from a terminal:
 ```
@@ -46,7 +62,10 @@ Without the right key the endpoint returns 401 and shows nothing. To cut off acc
 
 ## Files
 - `app/page.tsx` the page
-- `app/LeadForm.tsx` the form
+- `app/LeadForm.tsx` the form (also reads ad tracking from the link)
+- `app/StickyCta.tsx` the floating button on phones
+- `app/opengraph-image.tsx` the preview card for shared links
 - `app/api/leads/route.ts` saves leads (public POST) and hands them to the CRM (private GET)
 - `lib/leads.ts` form options and the scoring
 - `supabase/schema.sql` the table
+- `supabase/002_tracking.sql` adds tracking columns to an older table

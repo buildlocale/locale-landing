@@ -10,6 +10,11 @@ create table leads (
   budget text,
   message text,
   score int not null default 0,
+  utm_source text,
+  utm_medium text,
+  utm_campaign text,
+  utm_content text,
+  referrer text,
   created_at timestamptz not null default now()
 );
 

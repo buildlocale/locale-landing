@@ -1,13 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BUDGETS, SERVICES } from "@/lib/leads";
 
 type Status = "idle" | "sending" | "done" | "error";
+type Tracking = Record<string, string>;
+
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;
+
+// Reads which ad or link sent the visitor, so each lead shows where it came from.
+function readTracking(): Tracking {
+  const params = new URLSearchParams(window.location.search);
+  const t: Tracking = {};
+  for (const k of UTM_KEYS) {
+    const v = params.get(k);
+    if (v) t[k] = v;
+  }
+  // Instagram's in-app browser and ad clicks often skip UTM tags. Fall back to clues it leaves.
+  if (!t.utm_source) {
+    const ua = navigator.userAgent || "";
+    if (/Instagram/i.test(ua)) t.utm_source = "instagram";
+    else if (/FBAN|FBAV/i.test(ua)) t.utm_source = "facebook";
+    else if (params.get("fbclid")) t.utm_source = "meta";
+  }
+  if (document.referrer) t.referrer = document.referrer;
+  return t;
+}
 
 export function LeadForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  const [tracking, setTracking] = useState<Tracking>({});
+
+  useEffect(() => {
+    setTracking(readTracking());
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,6 +50,7 @@ export function LeadForm() {
       budget: form.get("budget"),
       message: form.get("message"),
       company_site: form.get("company_site"),
+      ...tracking,
     };
     try {
       const res = await fetch("/api/leads", {

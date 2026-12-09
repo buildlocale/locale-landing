@@ -41,10 +41,19 @@ export async function POST(req: NextRequest) {
 
   const score = scoreLead({ budget, looking_for, business_name, message });
 
+  // Where the lead came from (which ad, post, or link).
+  const tracking = {
+    utm_source: text(body.utm_source, 100).toLowerCase() || null,
+    utm_medium: text(body.utm_medium, 100) || null,
+    utm_campaign: text(body.utm_campaign, 200) || null,
+    utm_content: text(body.utm_content, 200) || null,
+    referrer: text(body.referrer, 500) || null,
+  };
+
   try {
     const { error } = await db()
       .from("leads")
-      .insert({ name, business_name: business_name || null, email, phone, looking_for, budget, message: message || null, score })
+      .insert({ name, business_name: business_name || null, email, phone, looking_for, budget, message: message || null, score, ...tracking })
       .select("id")
       .single();
     if (error) throw error;
@@ -71,6 +80,7 @@ function authorized(req: NextRequest): boolean {
 //   GET /api/leads?sort=score           best fits first
 //   GET /api/leads?since=2026-12-01     only leads after a date (ISO)
 //   GET /api/leads?limit=50             default 100, max 500
+//   GET /api/leads?source=instagram     only leads from one source
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -85,6 +95,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "since must be a date" }, { status: 400 });
     query = query.gte("created_at", since);
   }
+  const source = params.get("source");
+  if (source) query = query.eq("utm_source", source.toLowerCase().slice(0, 100));
 
   const { data, error } = await query;
   if (error) {
