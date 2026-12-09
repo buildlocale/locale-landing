@@ -2,10 +2,10 @@ import { LocalePin } from "./Logo";
 
 /* Hero: a small neighborhood map. Local businesses get pinned and the good stuff pops up. */
 const SPOTS = [
-  { label: "Barbershop", x: 18, y: 30, delay: 0.1 },
-  { label: "HVAC", x: 64, y: 20, delay: 0.35 },
-  { label: "Bakery", x: 40, y: 58, delay: 0.6 },
-  { label: "Salon", x: 78, y: 62, delay: 0.85 },
+  { label: "Barbershop", x: 20, y: 44, delay: 0.1 },
+  { label: "HVAC", x: 58, y: 36, delay: 0.35 },
+  { label: "Bakery", x: 44, y: 70, delay: 0.6 },
+  { label: "Salon", x: 84, y: 60, delay: 0.85 },
 ];
 
 export function HeroMap() {

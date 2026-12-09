@@ -53,9 +53,9 @@ h1, h2, h3 { letter-spacing: -0.03em; line-height: 1.08; }
 .map-pin { width: 30px; height: 40px; filter: drop-shadow(0 6px 6px #2a3fd655); }
 .map-label { margin-top: 4px; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 8px #0000001a; }
 .chip { position: absolute; background: #fff; border-radius: 14px; padding: 10px 14px; font-size: 0.82rem; font-weight: 600; box-shadow: 0 12px 28px -12px #1d1d1f55; display: flex; align-items: center; gap: 8px; white-space: nowrap; animation: pop 0.5s ease-out both; }
-.chip-call { left: 6%; bottom: 10%; animation-delay: 1.2s; }
-.chip-review { right: 5%; top: 7%; animation-delay: 1.5s; }
-.chip-booked { right: 8%; bottom: 30%; background: var(--indigo); color: #fff; animation-delay: 1.8s; }
+.chip-call { left: 5%; top: 6%; animation-delay: 1.2s; }
+.chip-review { right: 5%; top: 6%; animation-delay: 1.5s; }
+.chip-booked { right: 5%; bottom: 6%; background: var(--indigo); color: #fff; animation-delay: 1.8s; }
 .chip-dot { width: 9px; height: 9px; border-radius: 50%; background: #22a06b; box-shadow: 0 0 0 4px #22a06b2e; }
 .stars { color: var(--star); letter-spacing: 1px; }
 @keyframes drop { from { opacity: 0; transform: translate(-50%, -140%); } to { opacity: 1; transform: translate(-50%, -100%); } }
