@@ -15,6 +15,12 @@ import { STORY, type StoryCard } from "@/lib/story";
 const HOLD = 0.11;
 const MORPH = (1 - HOLD * 4) / 3;
 const LAST = STORY.stages.length - 1;
+const WORDS = ["Hidden", "Seen", "Built", "Busy"];
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+  return t * t * (3 - 2 * t);
+};
+const PIN = typeof Path2D !== "undefined" ? new Path2D("M12 1.5a8 8 0 0 0-8 8c0 5.8 8 13 8 13s8-7.2 8-13a8 8 0 0 0-8-8z") : null;
 
 function mapProgress(p: number): { t: number; stage: number } {
   let acc = 0;
@@ -58,6 +64,9 @@ export function ScrollStory() {
   const section = useRef<HTMLElement>(null);
   const sticky = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const vel = useRef({ last: 0, v: 0 });
   const target = useRef(0);
   const current = useRef(0);
   const prog = useRef({ target: 0, now: 0 });
@@ -117,6 +126,11 @@ export function ScrollStory() {
       }
       const pr = prog.current;
       pr.now += (pr.target - pr.now) * 0.12;
+      const vv = vel.current;
+      const y = window.scrollY;
+      const raw = Math.max(-1, Math.min(1, (y - vv.last) / 60));
+      vv.last = y;
+      vv.v += (raw - vv.v) * 0.1;
       const ms = mouse.current;
       ms.x += (ms.tx - ms.x) * 0.06;
       ms.y += (ms.ty - ms.y) * 0.06;
@@ -125,6 +139,7 @@ export function ScrollStory() {
         el.style.setProperty("--p", pr.now.toFixed(4));
         el.style.setProperty("--mx", calm ? "0" : ms.x.toFixed(4));
         el.style.setProperty("--my", calm ? "0" : ms.y.toFixed(4));
+        el.style.setProperty("--v", calm ? "0" : vv.v.toFixed(4));
       }
       raf = requestAnimationFrame(tick);
     };
@@ -168,12 +183,112 @@ export function ScrollStory() {
     };
   }, []);
 
+  // Locale pins: a few drift around early on, then stream into the shop once the customers come.
+  useEffect(() => {
+    const cv = canvas.current;
+    const sc = scene.current;
+    if (!cv || !sc || !PIN) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const small = window.innerWidth < 900;
+    const N = small ? 34 : 70;
+    let W = 0, H = 0, dpr = 1;
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.clientWidth;
+      H = cv.clientHeight;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+    };
+    resize();
+    type P = { x: number; y: number; z: number; dx: number; dy: number; life: number; hue: number };
+    const spawn = (p: P, edge: boolean) => {
+      p.z = 0.35 + Math.random() * 0.65;
+      p.hue = Math.random();
+      p.life = 1;
+      if (!edge) {
+        p.x = Math.random() * W;
+        p.y = small ? H * (0.38 + Math.random() * 0.62) : Math.random() * H;
+      } else {
+        const side = Math.random();
+        if (side < 0.45) { p.x = W * (0.35 + Math.random() * 0.7); p.y = -30; }
+        else if (side < 0.8) { p.x = W + 30; p.y = Math.random() * H; }
+        else { p.x = W * (0.4 + Math.random() * 0.6); p.y = H + 30; }
+        if (small) {
+          const left = Math.random() < 0.5;
+          if (Math.random() < 0.6) { p.x = left ? -30 : W + 30; p.y = H * (0.35 + Math.random() * 0.5); }
+          else { p.x = Math.random() * W; p.y = H + 30; }
+        }
+      }
+      p.dx = (Math.random() - 0.5) * 0.25;
+      p.dy = -0.12 - Math.random() * 0.25;
+    };
+    const ps: P[] = Array.from({ length: N }, () => {
+      const p = { x: 0, y: 0, z: 1, dx: 0, dy: 0, life: 1, hue: 0 };
+      spawn(p, false);
+      return p;
+    });
+    let raf = 0;
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    io.observe(cv);
+    const draw = () => {
+      raf = requestAnimationFrame(draw);
+      if (!visible) return;
+      const pr = prog.current.now;
+      const pull = smooth(0.64, 0.86, pr);
+      const r = sc.getBoundingClientRect();
+      const cr = cv.getBoundingClientRect();
+      const tx = r.left - cr.left + r.width * (small ? 0.55 : 0.5);
+      const ty = r.top - cr.top + r.height * 0.62;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        const ddx = tx - p.x;
+        const ddy = ty - p.y;
+        const d = Math.hypot(ddx, ddy);
+        const speed = (2.2 + 4.5 * p.z) * pull;
+        p.x += p.dx * (1 - pull) + (ddx / (d || 1)) * speed;
+        p.y += p.dy * (1 - pull) + (ddy / (d || 1)) * speed;
+        const near = pull > 0.05 ? smooth(18, 140, d) : 1;
+        if ((pull > 0.05 && d < 18) || p.y < -60 || p.y > H + 60 || p.x < -60 || p.x > W + 60) spawn(p, pull > 0.2);
+        const a = (0.06 + 0.7 * pull) * p.z * near;
+        if (a < 0.01) continue;
+        const size = (small ? 10 : 12) + 16 * p.z * (0.6 + 0.4 * near);
+        ctx.save();
+        ctx.translate(p.x - size / 2, p.y - size);
+        ctx.scale(size / 24, size / 24);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.hue < 0.75 ? "#2a3fd6" : p.hue < 0.9 ? "#f5a524" : "#16a34a";
+        ctx.shadowColor = "rgba(42,63,214,0.35)";
+        ctx.shadowBlur = 8;
+        ctx.fill(PIN!);
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(12, 9.5, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+    raf = requestAnimationFrame(draw);
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      window.removeEventListener("resize", resize);
+    };
+  }, [media]);
+
   if (failed) return null;
 
   return (
     <section ref={section} className={`story${started ? " is-started" : ""}`} data-stage={stage} aria-label="How Locale helps a local business grow">
       <div ref={sticky} className="story-sticky" style={{ background: STORY.bg }}>
         <div className="story-glow" aria-hidden="true" />
+
 
         <div className="story-copy-wrap">
           {STORY.stages.map((s, i) => (
@@ -192,7 +307,12 @@ export function ScrollStory() {
         </div>
 
         <div className="story-stage" aria-hidden="true">
-          <div className="story-scene">
+          <div className="story-scene" ref={scene}>
+            <div className="story-words">
+              {WORDS.map((w, i) => (
+                <span key={w} className={stage === i ? "is-on" : stage > i ? "is-past" : ""}>{w}</span>
+              ))}
+            </div>
             <div className="story-floor" />
             {media && (
               <video
@@ -228,6 +348,8 @@ export function ScrollStory() {
             )}
           </div>
         </div>
+
+        <canvas ref={canvas} className="story-pins" aria-hidden="true" />
 
         <ol className="story-rail" aria-hidden="true">
           {STORY.stages.map((s, i) => (

@@ -1,5 +1,6 @@
 import { LeadForm } from "./LeadForm";
 import { StickyCta } from "./StickyCta";
+import { SmoothScroll } from "./SmoothScroll";
 import { ScrollStory } from "./ScrollStory";
 import { STORY } from "@/lib/story";
 import { LocalePin, LocaleWordmark } from "@/components/Logo";
@@ -135,6 +136,7 @@ export default function Home() {
       </footer>
 
       <StickyCta />
+      <SmoothScroll />
     </main>
   );
 }
