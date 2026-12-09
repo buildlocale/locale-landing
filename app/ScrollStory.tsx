@@ -16,6 +16,8 @@ import { STORY, type StoryCard } from "@/lib/story";
 const HOLDS = [0.025, 0.1, 0.1, 0.11];
 const MORPH = (1 - HOLDS.reduce((a, b) => a + b, 0)) / 3;
 const LAST = STORY.stages.length - 1;
+// Where each stage sits in the scroll (0 to 1), at the middle of its still moment.
+const STOPS = HOLDS.map((h, s) => (s === 0 ? 0 : HOLDS.slice(0, s).reduce((a, b) => a + b, 0) + s * MORPH + h * 0.5));
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);
@@ -185,6 +187,7 @@ export function ScrollStory() {
   }, []);
 
   // One scroll, swipe, or key press moves exactly one stage, then the scene stops so it can be seen.
+  // On phones the page still follows your finger; when you let go it glides to the next stage.
   useEffect(() => {
     const el = section.current;
     if (!el) return;
@@ -198,12 +201,8 @@ export function ScrollStory() {
     const bounds = () => {
       const top = el.offsetTop;
       const total = el.offsetHeight - window.innerHeight;
-      let acc = 0;
       const ys: number[] = [];
-      for (let s = 0; s <= LAST; s++) {
-        ys.push(s === 0 ? top : top + total * (acc + HOLDS[s] * 0.5));
-        acc += HOLDS[s] + (s < LAST ? MORPH : 0);
-      }
+      for (let s = 0; s <= LAST; s++) ys.push(top + total * STOPS[s]);
       return { top, end: top + total, ys, exit: top + total + window.innerHeight * 0.7 };
     };
     const inStory = (y: number, b: ReturnType<typeof bounds>) => y >= b.top - 2 && y <= b.end + 2;
@@ -230,15 +229,14 @@ export function ScrollStory() {
       raf = requestAnimationFrame(step);
     };
 
-    const go = (dir: number) => {
+    const go = (dir: number, from = window.scrollY, ms = 1400) => {
       const b = bounds();
-      const y = window.scrollY;
       if (dir > 0) {
-        const next = b.ys.find((v) => v > y + 4);
-        animateTo(next ?? b.exit, next === undefined ? 1000 : 1400);
+        const next = b.ys.find((v) => v > from + 4);
+        animateTo(next ?? b.exit, next === undefined ? Math.min(ms, 1000) : ms);
       } else {
-        const prev = [...b.ys].reverse().find((v) => v < y - 4);
-        animateTo(prev ?? b.top, 1400);
+        const prev = [...b.ys].reverse().find((v) => v < from - 4);
+        animateTo(prev ?? b.top, ms);
       }
     };
 
@@ -258,27 +256,29 @@ export function ScrollStory() {
       go(dir);
     };
 
-    let startY = 0;
-    let moved = false;
+    let touchY = 0;
+    let touchScroll = 0;
+    let touchInStory = false;
     const onTouchStart = (e: TouchEvent) => {
-      startY = e.touches[0].clientY;
-      moved = false;
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      const b = bounds();
-      const y = window.scrollY;
-      const dy = startY - e.touches[0].clientY;
-      if (!inStory(y, b)) return;
-      if (dy < 0 && y <= b.top + 2) return;
-      if (e.cancelable) e.preventDefault();
-      moved = true;
+      cancelAnimationFrame(raf);
+      animating = false;
+      touchY = e.touches[0].clientY;
+      touchScroll = window.scrollY;
+      touchInStory = inStory(touchScroll, bounds());
     };
     const onTouchEnd = (e: TouchEvent) => {
-      if (!moved) return;
-      moved = false;
-      const dy = startY - (e.changedTouches[0]?.clientY ?? startY);
-      if (animating || Math.abs(dy) < 24) return;
-      go(Math.sign(dy));
+      if (!touchInStory) return;
+      const dy = touchY - (e.changedTouches[0]?.clientY ?? touchY);
+      const b = bounds();
+      if (Math.abs(dy) > 30) {
+        if (dy < 0 && touchScroll <= b.top + 2) return;
+        go(Math.sign(dy), touchScroll, 750);
+      } else {
+        // a tiny nudge: settle on the closest stage
+        const y = window.scrollY;
+        const near = b.ys.reduce((a, v) => (Math.abs(v - y) < Math.abs(a - y) ? v : a), b.ys[0]);
+        if (Math.abs(near - y) > 4 && inStory(y, b)) animateTo(near, 500);
+      }
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -295,17 +295,15 @@ export function ScrollStory() {
     };
 
     window.addEventListener("wheel", onWheel, { passive: false, capture: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("keydown", onKey);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("wheel", onWheel, { capture: true });
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
     };
   }, []);
 
