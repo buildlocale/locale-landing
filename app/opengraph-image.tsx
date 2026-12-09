@@ -26,10 +26,10 @@ export default function OgImage() {
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 760 }}>
           <div style={{ fontSize: 48, fontWeight: 800, letterSpacing: -2 }}>locale</div>
           <div style={{ fontSize: 80, fontWeight: 800, lineHeight: 1.05, marginTop: 30, letterSpacing: -3 }}>
-            Get found by the people down the street.
+            Marketing for local businesses.
           </div>
           <div style={{ fontSize: 32, color: "#dfe3fb", marginTop: 28 }}>
-            Marketing for local businesses. Get a free custom plan.
+            Content, social, Google, websites, and ads. Get a free custom plan.
           </div>
         </div>
         <svg width="210" height="280" viewBox="0 0 24 32">

@@ -70,8 +70,8 @@ export function LeadForm() {
   if (status === "done") {
     return (
       <div className="form done">
-        <h3>Got it, thanks!</h3>
-        <p>We&apos;ll reach out within one business day to talk about what you need.</p>
+        <h3>Thanks, we got it.</h3>
+        <p>We&apos;ll reach out within one business day to talk about your business.</p>
       </div>
     );
   }
@@ -101,11 +101,11 @@ export function LeadForm() {
 
       <fieldset>
         <legend>What are you looking for?</legend>
-        <div className="checks">
+        <div className="pills">
           {Object.entries(SERVICES).map(([key, label]) => (
-            <label className="check" key={key}>
+            <label className="pill" key={key}>
               <input type="checkbox" name="looking_for" value={key} />
-              {label}
+              <span>{label}</span>
             </label>
           ))}
         </div>
@@ -126,8 +126,10 @@ export function LeadForm() {
       </label>
 
       <label>
-        Anything else we should know?
-        <textarea name="message" rows={4} placeholder="What's going on with your business, what you've tried, what you want more of." />
+        <span>
+          Anything else? <span className="opt">Optional</span>
+        </span>
+        <textarea name="message" rows={3} placeholder="What you want more of, what you've tried" />
       </label>
 
       {/* Hidden from people, catches bots. */}
@@ -135,8 +137,8 @@ export function LeadForm() {
 
       {status === "error" && <p className="error">{error}</p>}
 
-      <button className="btn" type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Sending..." : "Send"}
+      <button className="btn btn-block" type="submit" disabled={status === "sending"}>
+        {status === "sending" ? "Sending..." : "Get my free plan"}
       </button>
     </form>
   );

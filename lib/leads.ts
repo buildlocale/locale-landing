@@ -1,13 +1,13 @@
 // Options shown on the form. Keys are what gets stored.
 export const SERVICES = {
-  content: "Photos and short videos",
+  content: "Photos and videos",
   social: "Social media",
-  google: "Google profile and reviews",
-  seo: "Showing up on Google (SEO)",
+  google: "Google and reviews",
+  seo: "SEO",
   ads: "Paid ads",
-  email_sms: "Email and text campaigns",
-  website: "A new or better website",
-  reception: "Never missing a call",
+  email_sms: "Email and text",
+  website: "Website",
+  reception: "Call answering",
 } as const;
 
 export const BUDGETS = {
