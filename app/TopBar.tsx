@@ -34,6 +34,7 @@ export function TopBar({ phone, tel, hideDuringStory }: { phone: string; tel: st
           <a href="#services">Services</a>
           <a href="#how">How it works</a>
           <a href="#faq">FAQ</a>
+          <a href="https://buildlocale.com" target="_blank" rel="noopener">Our website</a>
         </nav>
         <a className="nav-phone" href={tel}>{phone}</a>
       </div>

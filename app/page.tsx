@@ -118,10 +118,20 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="block wrap" id="more">
+        <div className="block-head">
+          <h2>Want to learn more?</h2>
+          <p>See our work, our team, and everything we do on our main site.</p>
+          <a className="btn" href="https://buildlocale.com" target="_blank" rel="noopener" style={{ marginTop: 20 }}>
+            Visit buildlocale.com
+          </a>
+        </div>
+      </section>
+
       <footer className="footer">
         <div className="wrap footer-inner">
           <LocaleWordmark className="footer-logo" />
-          <span>Based in Boston, MA</span>
+          <span>Based in Boston, MA &nbsp;/&nbsp; <a href="https://buildlocale.com" target="_blank" rel="noopener">buildlocale.com</a></span>
           <span>
             <a href={tel}>{PHONE}</a> &nbsp;/&nbsp; <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </span>
