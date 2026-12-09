@@ -126,10 +126,8 @@ export function LeadForm() {
       </label>
 
       <label>
-        <span>
-          Anything else? <span className="opt">Optional</span>
-        </span>
-        <textarea name="message" rows={3} placeholder="What you want more of, what you've tried" />
+        What problems is your business facing that we can help with?
+        <textarea name="message" rows={3} placeholder="Not enough calls, slow season, no time to post, need a better website..." />
       </label>
 
       {/* Hidden from people, catches bots. */}

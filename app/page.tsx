@@ -21,9 +21,9 @@ const STEPS = [
 ];
 
 const FAQ = [
-  { q: "What does it cost?", a: "Every plan is built around your business, so you only pay for what you need. Plans start at $750 a month. Ad spend is separate and goes straight to Meta or Google." },
+  { q: "What does it cost?", a: "Every client gets a custom quote based on what their business needs, so you only pay for what helps. Plans start at $750 a month. Ad spend is separate and goes straight to Meta or Google." },
   { q: "How long is the commitment?", a: "Six months to start, since results take a couple of months to build. After that it's month to month." },
-  { q: "Do I own my content and accounts?", a: "Yes. Your pages, photos, videos, and website are yours." },
+  { q: "Do I own my content and accounts?", a: "Yes. Your pages, photos, videos, and website are all yours. We're just here to help you scale." },
 ];
 
 export default function Home() {
@@ -48,9 +48,9 @@ export default function Home() {
             handled by one team. Tell us what you need and we&apos;ll build a plan around your business.
           </p>
           <ul className="points">
-            <li><LocalePin className="pt-pin" />Custom plans, not packages</li>
-            <li><LocalePin className="pt-pin" />Reply within one business day</li>
-            <li><LocalePin className="pt-pin" />You own your accounts and content</li>
+            <li><LocalePin className="pt-pin" />Custom quotes based on what your business needs</li>
+            <li><LocalePin className="pt-pin" />We reply within one business day</li>
+            <li><LocalePin className="pt-pin" />You own everything. We&apos;re just here to help you scale.</li>
           </ul>
           <a className="scroll-cue" href="#services">
             See our services
