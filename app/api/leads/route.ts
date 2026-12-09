@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { db } from "@/lib/supabase";
+import { pushToCrm } from "@/lib/crm";
 import { BUDGETS, SERVICES, scoreLead, type BudgetKey, type ServiceKey } from "@/lib/leads";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+// Adds readable labels next to the stored keys, for the CRM.
+function withLabels(l: Record<string, unknown>) {
+  const keys = Array.isArray(l.looking_for) ? (l.looking_for as ServiceKey[]) : [];
+  return {
+    ...l,
+    looking_for_labels: keys.map((k) => SERVICES[k] ?? k),
+    budget_label: typeof l.budget === "string" ? BUDGETS[l.budget as BudgetKey] ?? l.budget : null,
+  };
+}
 
 function text(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -50,17 +61,22 @@ export async function POST(req: NextRequest) {
     referrer: text(body.referrer, 500) || null,
   };
 
+  let saved: Record<string, unknown>;
   try {
-    const { error } = await db()
+    const { data, error } = await db()
       .from("leads")
       .insert({ name, business_name: business_name || null, email, phone, looking_for, budget, message: message || null, score, ...tracking })
-      .select("id")
+      .select("*")
       .single();
     if (error) throw error;
+    saved = data;
   } catch (err) {
     console.error("Lead insert failed:", err);
     return NextResponse.json({ error: "Something went wrong. Please call or email us instead." }, { status: 500 });
   }
+
+  // Also send it straight to the CRM if one is connected. Never blocks the visitor.
+  await pushToCrm(withLabels(saved));
 
   return NextResponse.json({ ok: true });
 }
@@ -104,11 +120,5 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Fetch failed" }, { status: 500 });
   }
 
-  const leads = (data ?? []).map((l) => ({
-    ...l,
-    looking_for_labels: (l.looking_for as ServiceKey[]).map((k) => SERVICES[k] ?? k),
-    budget_label: l.budget ? BUDGETS[l.budget as BudgetKey] ?? l.budget : null,
-  }));
-
-  return NextResponse.json({ leads });
+  return NextResponse.json({ leads: (data ?? []).map(withLabels) });
 }

@@ -38,7 +38,23 @@ If your table was made before tracking was added, run `supabase/002_tracking.sql
 5. To go live: import this repo in Vercel and add the same three variables under Project Settings > Environment Variables.
 
 ## Connecting the CRM
-Put the same secret key in the CRM's settings (for example `LEADS_API_KEY`), then call:
+There are two ways, and you can use both. Either way the CRM and this page share one secret key, `LEADS_API_KEY`.
+
+### Push: new leads go to the CRM instantly
+Set `CRM_WEBHOOK_URL` in Vercel to an address in your CRM that accepts leads. Every new lead is sent there right away:
+
+```
+POST <CRM_WEBHOOK_URL>
+Authorization: Bearer <LEADS_API_KEY>
+Content-Type: application/json
+
+{ "event": "lead.created", "lead": { ...same fields as below } }
+```
+
+The CRM should reject anything without the right key. If the CRM is down, the lead is still saved here and can be pulled later.
+
+### Pull: the CRM asks for leads
+Put the same secret key in the CRM's settings, then call:
 
 ```
 GET https://<landing-page-url>/api/leads
@@ -66,6 +82,9 @@ Without the right key the endpoint returns 401 and shows nothing. To cut off acc
 - `app/StickyCta.tsx` the floating button on phones
 - `app/opengraph-image.tsx` the preview card for shared links
 - `app/api/leads/route.ts` saves leads (public POST) and hands them to the CRM (private GET)
+- `lib/crm.ts` pushes each new lead to the CRM if `CRM_WEBHOOK_URL` is set
+- `components/Logo.tsx` the Locale pin and wordmark
+- `components/Visuals.tsx` the hero map and the service mockups
 - `lib/leads.ts` form options and the scoring
 - `supabase/schema.sql` the table
 - `supabase/002_tracking.sql` adds tracking columns to an older table

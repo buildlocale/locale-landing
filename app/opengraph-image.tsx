@@ -5,6 +5,9 @@ export const alt = "Locale: marketing for local businesses";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+const PIN_PATH = "M12 32 L2.4 19.2 A12 12 0 1 1 21.6 19.2 Z";
+const CURSOR_PATH = "M8.6 5.2 V19.4 L12 16.3 L14.3 21.2 L16.6 20.1 L14.3 15.3 L18.8 15 Z";
+
 export default function OgImage() {
   return new ImageResponse(
     (
@@ -13,20 +16,26 @@ export default function OgImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
+          alignItems: "center",
+          justifyContent: "space-between",
           padding: "80px",
-          background: "#f7f8fd",
-          color: "#1d1d1f",
+          background: "#2a3fd6",
+          color: "#ffffff",
         }}
       >
-        <div style={{ fontSize: 44, fontWeight: 800, color: "#2a3fd6" }}>Locale</div>
-        <div style={{ fontSize: 84, fontWeight: 800, lineHeight: 1.05, marginTop: 28, display: "flex", flexWrap: "wrap" }}>
-          Get found. Get more&nbsp;<span style={{ color: "#2a3fd6" }}>customers.</span>
+        <div style={{ display: "flex", flexDirection: "column", maxWidth: 760 }}>
+          <div style={{ fontSize: 48, fontWeight: 800, letterSpacing: -2 }}>locale</div>
+          <div style={{ fontSize: 80, fontWeight: 800, lineHeight: 1.05, marginTop: 30, letterSpacing: -3 }}>
+            Get found by the people down the street.
+          </div>
+          <div style={{ fontSize: 32, color: "#dfe3fb", marginTop: 28 }}>
+            Marketing for local businesses. Get a free custom plan.
+          </div>
         </div>
-        <div style={{ fontSize: 34, color: "#57534e", marginTop: 28 }}>
-          Marketing for local businesses. Get a free custom plan.
-        </div>
+        <svg width="210" height="280" viewBox="0 0 24 32">
+          <path d={PIN_PATH} fill="#ffffff" />
+          <path d={CURSOR_PATH} fill="#2a3fd6" />
+        </svg>
       </div>
     ),
     size
