@@ -112,7 +112,7 @@ export function LeadForm() {
       </fieldset>
 
       <label>
-        Monthly budget for marketing
+        Monthly budget
         <select name="budget" defaultValue="">
           <option value="" disabled>
             Pick one

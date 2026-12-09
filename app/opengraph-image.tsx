@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // The preview card people see when the link is shared in a DM or story.
-export const alt = "Locale: marketing for local businesses";
+export const alt = "Locale: consulting for local businesses";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -26,7 +26,7 @@ export default function OgImage() {
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 760 }}>
           <div style={{ fontSize: 48, fontWeight: 800, letterSpacing: -2 }}>locale</div>
           <div style={{ fontSize: 80, fontWeight: 800, lineHeight: 1.05, marginTop: 30, letterSpacing: -3 }}>
-            Marketing for local businesses.
+            Consulting for local businesses.
           </div>
           <div style={{ fontSize: 32, color: "#dfe3fb", marginTop: 28 }}>
             Content, social, Google, websites, and ads. Get a free custom plan.

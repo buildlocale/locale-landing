@@ -22,7 +22,7 @@ const STEPS = [
 
 const FAQ = [
   { q: "What does it cost?", a: "Every plan is built around your business, so you only pay for what you need. Plans start at $750 a month. Ad spend is separate and goes straight to Meta or Google." },
-  { q: "How long is the commitment?", a: "Six months to start, since marketing takes a couple of months to build. After that it's month to month." },
+  { q: "How long is the commitment?", a: "Six months to start, since results take a couple of months to build. After that it's month to month." },
   { q: "Do I own my content and accounts?", a: "Yes. Your pages, photos, videos, and website are yours." },
 ];
 
@@ -32,21 +32,30 @@ export default function Home() {
     <main>
       <header className="nav wrap">
         <LocaleWordmark className="nav-logo" />
+        <nav className="nav-links" aria-label="Sections">
+          <a href="#services">Services</a>
+          <a href="#how">How it works</a>
+          <a href="#faq">FAQ</a>
+        </nav>
         <a className="nav-phone" href={tel}>{PHONE}</a>
       </header>
 
       <section className="hero wrap">
         <div className="hero-copy">
-          <h1>Marketing for local businesses.</h1>
+          <h1>Consulting for local businesses.</h1>
           <p className="lead">
-            Content, social, Google, websites, and ads, handled by one team. Tell us what you need and we&apos;ll put
-            together a plan built for your business.
+            We help local businesses get found and win more customers, with content, social, Google, websites, and ads
+            handled by one team. Tell us what you need and we&apos;ll build a plan around your business.
           </p>
           <ul className="points">
             <li><LocalePin className="pt-pin" />Custom plans, not packages</li>
             <li><LocalePin className="pt-pin" />Reply within one business day</li>
             <li><LocalePin className="pt-pin" />You own your accounts and content</li>
           </ul>
+          <a className="scroll-cue" href="#services">
+            See our services
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </a>
         </div>
         <div className="hero-form" id="contact">
           <h2>Get your free plan</h2>
@@ -54,11 +63,15 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="block wrap">
-        <h2>What we do</h2>
+      <section className="block wrap" id="services">
+        <div className="block-head">
+          <h2>Our services</h2>
+          <p>Pick what your business needs. Every plan is built from these.</p>
+        </div>
         <div className="services">
           {SERVICES.map((s) => (
             <div className="service" key={s.title}>
+              <LocalePin className="service-pin" />
               <h3>{s.title}</h3>
               <p>{s.body}</p>
             </div>
@@ -66,8 +79,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="block wrap">
-        <h2>How it works</h2>
+      <section className="block wrap" id="how">
+        <div className="block-head">
+          <h2>How it works</h2>
+        </div>
         <ol className="steps">
           {STEPS.map((s, i) => (
             <li key={s.title}>
@@ -81,8 +96,10 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="block wrap">
-        <h2>Questions</h2>
+      <section className="block wrap" id="faq">
+        <div className="block-head">
+          <h2>Questions</h2>
+        </div>
         <div className="faq">
           {FAQ.map((f) => (
             <details key={f.q}>

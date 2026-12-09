@@ -8,8 +8,8 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000";
 
-const title = "Locale | Marketing for local businesses";
-const description = "We handle content, social, Google, websites, and ads for local businesses. Tell us what you need and get a free custom plan.";
+const title = "Locale | Consulting for local businesses";
+const description = "Locale helps local businesses get found and win more customers: content, social, Google, websites, and ads. Get a free custom plan.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
