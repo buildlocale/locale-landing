@@ -12,10 +12,10 @@ import { STORY, type StoryCard } from "@/lib/story";
   Holds keep the picture still while the words are read.
 */
 
-const HOLD = 0.11;
-const MORPH = (1 - HOLD * 4) / 3;
+// How much of the scroll each stage holds still. The first is tiny so the scene moves as soon as you scroll.
+const HOLDS = [0.025, 0.1, 0.1, 0.11];
+const MORPH = (1 - HOLDS.reduce((a, b) => a + b, 0)) / 3;
 const LAST = STORY.stages.length - 1;
-const WORDS = ["Hidden", "Seen", "Built", "Busy"];
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);
@@ -25,14 +25,14 @@ const PIN = typeof Path2D !== "undefined" ? new Path2D("M12 1.5a8 8 0 0 0-8 8c0 
 function mapProgress(p: number): { t: number; stage: number } {
   let acc = 0;
   for (let s = 0; s <= LAST; s++) {
-    if (p <= acc + HOLD) return { t: s / LAST, stage: s };
-    acc += HOLD;
+    if (p <= acc + HOLDS[s]) return { t: s / LAST, stage: s };
+    acc += HOLDS[s];
     if (s < LAST) {
       if (p <= acc + MORPH) {
         const k = (p - acc) / MORPH;
-        // ease in and out so each morph starts and lands softly
-        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        return { t: (s + e) / LAST, stage: k < 0.45 ? s : s + 1 };
+        // The first move starts right away; later ones ease in and out so each lands softly.
+        const e = s === 0 ? 1 - Math.pow(1 - k, 2.2) : k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        return { t: (s + e) / LAST, stage: k < 0.5 ? s : s + 1 };
       }
       acc += MORPH;
     }
@@ -66,6 +66,7 @@ export function ScrollStory() {
   const video = useRef<HTMLVideoElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
   const vel = useRef({ last: 0, v: 0 });
   const target = useRef(0);
   const current = useRef(0);
@@ -237,9 +238,12 @@ export function ScrollStory() {
       raf = requestAnimationFrame(draw);
       if (!visible) return;
       const pr = prog.current.now;
-      const pull = smooth(0.64, 0.86, pr);
+      const pull = smooth(0.7, 0.9, pr);
       const r = sc.getBoundingClientRect();
       const cr = cv.getBoundingClientRect();
+      const tr = copy.current?.getBoundingClientRect();
+      const textRight = tr ? tr.right - cr.left : 0;
+      const textBottom = tr ? tr.bottom - cr.top : 0;
       const tx = r.left - cr.left + r.width * (small ? 0.55 : 0.5);
       const ty = r.top - cr.top + r.height * 0.62;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -253,7 +257,8 @@ export function ScrollStory() {
         p.y += p.dy * (1 - pull) + (ddy / (d || 1)) * speed;
         const near = pull > 0.05 ? smooth(18, 140, d) : 1;
         if ((pull > 0.05 && d < 18) || p.y < -60 || p.y > H + 60 || p.x < -60 || p.x > W + 60) spawn(p, pull > 0.2);
-        const a = (0.06 + 0.7 * pull) * p.z * near;
+        const clear = small ? smooth(textBottom - 10, textBottom + 50, p.y) : smooth(textRight - 20, textRight + 90, p.x);
+        const a = (0.06 + 0.7 * pull) * p.z * near * clear;
         if (a < 0.01) continue;
         const size = (small ? 10 : 12) + 16 * p.z * (0.6 + 0.4 * near);
         ctx.save();
@@ -290,9 +295,19 @@ export function ScrollStory() {
         <div className="story-glow" aria-hidden="true" />
 
 
-        <div className="story-copy-wrap">
+        <div className="story-copy-wrap" ref={copy}>
+          <ol className="story-rail" aria-hidden="true">
+            {STORY.stages.map((s, i) => (
+              <li key={s.label} className={stage === i ? "is-now" : stage > i ? "is-done" : ""}>
+                {s.label}
+              </li>
+            ))}
+            <i className="story-rail-fill" />
+          </ol>
+          <div className="story-copy-stack">
           {STORY.stages.map((s, i) => (
             <div key={s.label} className={`story-copy${stage === i ? " is-on" : ""}`} aria-hidden={stage !== i}>
+              <span className={`story-word w-${i}`}>{s.word}</span>
               {i === 0 ? <h1>{s.title}</h1> : <h2>{s.title}</h2>}
               <p>{s.body}</p>
               {s.callouts.length > 0 && (
@@ -304,15 +319,11 @@ export function ScrollStory() {
               )}
             </div>
           ))}
+          </div>
         </div>
 
         <div className="story-stage" aria-hidden="true">
           <div className="story-scene" ref={scene}>
-            <div className="story-words">
-              {WORDS.map((w, i) => (
-                <span key={w} className={stage === i ? "is-on" : stage > i ? "is-past" : ""}>{w}</span>
-              ))}
-            </div>
             <div className="story-floor" />
             {media && (
               <video
@@ -350,15 +361,6 @@ export function ScrollStory() {
         </div>
 
         <canvas ref={canvas} className="story-pins" aria-hidden="true" />
-
-        <ol className="story-rail" aria-hidden="true">
-          {STORY.stages.map((s, i) => (
-            <li key={s.label} className={stage >= i ? "is-on" : ""}>
-              <span>{s.label}</span>
-            </li>
-          ))}
-          <i className="story-rail-fill" />
-        </ol>
 
         <a className="story-skip" href="#start">Skip to the form</a>
 

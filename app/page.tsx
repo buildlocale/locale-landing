@@ -1,6 +1,7 @@
 import { LeadForm } from "./LeadForm";
 import { StickyCta } from "./StickyCta";
 import { SmoothScroll } from "./SmoothScroll";
+import { TopBar } from "./TopBar";
 import { ScrollStory } from "./ScrollStory";
 import { STORY } from "@/lib/story";
 import { LocalePin, LocaleWordmark } from "@/components/Logo";
@@ -41,19 +42,11 @@ export default function Home() {
   const tel = `tel:${PHONE.replace(/\D/g, "")}`;
   return (
     <main>
-      <header className="nav wrap">
-        <LocaleWordmark className="nav-logo" />
-        <nav className="nav-links" aria-label="Sections">
-          <a href="#services">Services</a>
-          <a href="#how">How it works</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <a className="nav-phone" href={tel}>{PHONE}</a>
-      </header>
+      <TopBar phone={PHONE} tel={tel} hideDuringStory={STORY.enabled} />
 
       {STORY.enabled && <ScrollStory />}
 
-      <section className="hero wrap" id="start">
+      <section className={`hero wrap${STORY.enabled ? " after-story" : ""}`} id="start">
         {STORY.enabled ? (
           <h2 className="hero-title">Ready to be the next busy shop?</h2>
         ) : (
