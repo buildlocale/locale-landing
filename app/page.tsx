@@ -22,8 +22,16 @@ const STEPS = [
 
 const FAQ = [
   { q: "What does it cost?", a: "Every client gets a custom quote based on what their business needs, so you only pay for what helps. Plans start at $750 a month. Ad spend is separate and goes straight to Meta or Google." },
+  { q: "What kinds of businesses do you work with?", a: "Local businesses that serve their area: barbershops, salons, restaurants, contractors, HVAC, cleaners, clinics, shops, and more. If your customers are nearby, we can help." },
+  { q: "Do you only work in Boston?", a: "No. We're based in Boston, but we work with local businesses wherever they are." },
+  { q: "What happens on the first call?", a: "It's a quick 20 to 30 minute conversation about your business, your customers, and what you want more of. No pressure and no commitment. You get a custom plan within 24 hours after." },
+  { q: "How soon will I see results?", a: "Some things improve right away, like a cleaned up Google profile and steady posting. More calls and bookings usually build over the first couple of months. We'll be honest with you about what to expect." },
   { q: "How long is the commitment?", a: "Six months to start, since results take a couple of months to build. After that it's month to month." },
+  { q: "Can I change my plan later?", a: "Yes. You can start small and add or drop services as your business grows." },
+  { q: "Do I need to be on camera?", a: "No. We can shoot your work, your space, and your team. If you want to be on camera, great, but it's up to you." },
+  { q: "What if I already have a website?", a: "That's fine. We can work with it, improve it, or build a new one if it's holding you back." },
   { q: "Do I own my content and accounts?", a: "Yes. Your pages, photos, videos, and website are all yours. We're just here to help you scale." },
+  { q: "How does payment work?", a: "When you sign, you pay the setup fee and your first month. After that you're billed monthly." },
 ];
 
 export default function Home() {
@@ -95,7 +103,8 @@ export default function Home() {
 
       <section className="block wrap" id="faq">
         <div className="block-head">
-          <h2>Questions</h2>
+          <h2>Common questions</h2>
+          <p>Don&apos;t see yours? Call us at {PHONE}.</p>
         </div>
         <div className="faq">
           {FAQ.map((f) => (
