@@ -1,5 +1,7 @@
 import { LeadForm } from "./LeadForm";
 import { StickyCta } from "./StickyCta";
+import { ScrollStory } from "./ScrollStory";
+import { STORY } from "@/lib/story";
 import { LocalePin, LocaleWordmark } from "@/components/Logo";
 
 const PHONE = "(617) 892-1789";
@@ -48,8 +50,14 @@ export default function Home() {
         <a className="nav-phone" href={tel}>{PHONE}</a>
       </header>
 
-      <section className="hero wrap">
-        <h1>Consulting for local businesses.</h1>
+      {STORY.enabled && <ScrollStory />}
+
+      <section className="hero wrap" id="start">
+        {STORY.enabled ? (
+          <h2 className="hero-title">Ready to be the next busy shop?</h2>
+        ) : (
+          <h1 className="hero-title">Consulting for local businesses.</h1>
+        )}
         <p className="lead">
           We help local businesses get found and win more customers, with content, social, Google, websites, and ads
           handled by one team. Answer a few quick questions and we&apos;ll build a plan around your business.

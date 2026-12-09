@@ -35,7 +35,7 @@ h1, h2, h3 { letter-spacing: -0.025em; line-height: 1.15; }
 
 /* Hero: centered, form right under the headline */
 .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 48px; padding-bottom: 64px; }
-.hero h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); font-weight: 800; max-width: 16ch; }
+.hero-title { font-size: clamp(2.3rem, 5vw, 3.6rem); font-weight: 800; max-width: 16ch; }
 .lead { margin-top: 16px; font-size: 1.12rem; color: var(--soft); max-width: 40rem; }
 .points { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; }
 .points li { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 0.95rem; }
@@ -79,6 +79,40 @@ h1, h2, h3 { letter-spacing: -0.025em; line-height: 1.15; }
 @media (prefers-reduced-motion: reduce) {
   .scroll-cue svg, .slide-fwd, .slide-back, .done-check { animation: none; }
   .bar span { transition: none; }
+}
+
+/* Scroll story: sticky video that plays the shop's transformation as you scroll */
+.story { position: relative; height: 520vh; }
+.story-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.story-video { position: absolute; left: 50%; top: 61%; transform: translate(-50%, -50%); width: min(82vw, 118vh); height: auto; display: block; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+.story-video.is-ready { opacity: 1; }
+.story-copy { position: absolute; left: 0; right: 0; top: 7vh; margin: 0 auto; max-width: 760px; padding: 0 24px; text-align: center; opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.story-copy.is-on { opacity: 1; transform: none; }
+.story-copy h1, .story-copy h2 { font-size: clamp(2.2rem, 5.2vw, 4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+.story-copy p { margin: 14px auto 0; max-width: 34rem; color: var(--soft); font-size: 1.08rem; }
+.story-tags { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.story-tags li { background: #ffffffd9; backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 0.88rem; color: var(--indigo); box-shadow: 0 6px 18px -10px #2a3fd655; }
+.story-copy.is-on .story-tags li { animation: tagIn 0.5s cubic-bezier(.2,.8,.2,1) both; }
+.story-copy.is-on .story-tags li:nth-child(2) { animation-delay: 0.08s; }
+.story-copy.is-on .story-tags li:nth-child(3) { animation-delay: 0.16s; }
+@keyframes tagIn { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
+.story-dots { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; }
+.story-dots span { width: 8px; height: 8px; border-radius: 50%; background: #2a3fd633; transition: background 0.3s, transform 0.3s; }
+.story-dots span.is-on { background: var(--indigo); transform: scale(1.2); }
+.story-hint { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #ffffffcc; border: 1px solid var(--line); font-weight: 600; font-size: 0.92rem; transition: opacity 0.4s; }
+.story-hint svg { width: 16px; height: 16px; animation: nudge 1.8s ease-in-out infinite; }
+.story-hint.is-gone { opacity: 0; }
+@media (max-width: 700px) {
+  .story { height: 440vh; }
+  .story-video { width: 175vw; top: 60%; }
+  .story-copy { top: 5vh; padding: 0 18px; }
+  .story-copy h1, .story-copy h2 { font-size: 2.1rem; }
+  .story-copy p { font-size: 0.98rem; }
+  .story-dots { right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-copy, .story-video { transition: none; }
+  .story-copy.is-on .story-tags li, .story-hint svg { animation: none; }
 }
 
 /* Sections */
@@ -159,7 +193,7 @@ legend { font-weight: 600; font-size: 0.88rem; margin-bottom: 8px; padding: 0; }
   .nav { padding-top: 16px; padding-bottom: 16px; }
   .nav-logo { font-size: 1.55rem; }
   .hero { padding-top: 20px; }
-  .hero h1 { font-size: 2.2rem; }
+  .hero-title { font-size: 2.2rem; }
   .lead { font-size: 1rem; }
   .hero-form { padding: 22px 18px; margin-top: 28px; }
   .points { flex-direction: column; align-items: center; gap: 8px; }
